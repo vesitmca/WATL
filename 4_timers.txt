@@ -1,0 +1,31 @@
+======================================================================================
+Practical 4
+======================================================================================
+Implementation of a Node.js Timer Function
+--------------------------------------------------------------------------------------
+1. Create a Node.js application using setInterval() to display a counter that
+   increments every 10 seconds
+Press (Ctrl + C to stop the process loop)
+--------------------------------------------------------------------------------------
+
+let counter = 0;
+
+setInterval(() => {
+  counter++;
+  console.log("Counter:", counter);
+}, 10000);
+
+--------------------------------------------------------------------------------------
+2. Create a Node.js application using setTimeout() to display a counter that
+   increments every 10 seconds
+--------------------------------------------------------------------------------------
+
+let counter = 0;
+
+function displayCounter() {
+  counter++;
+  console.log("Counter:", counter);
+  setTimeout(displayCounter, 10000);
+}
+
+setTimeout(displayCounter, 10000);

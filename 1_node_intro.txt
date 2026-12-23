@@ -1,0 +1,88 @@
+======================================================================================
+Practical 1
+======================================================================================
+Introduction to Node.js and Basic programs using JS
+--------------------------------------------------------------------------------------
+1. Print Today's date and time using REPL (CMD)
+--------------------------------------------------------------------------------------
+
+const today = new Date()
+console.log("Today Date: " + today)
+
+--------------------------------------------------------------------------------------
+2. Write a program to Print the given pattern
+   1 2 3 4 5
+   1 2 3 4
+   1 2 3
+   1 2
+
+(create a file using notepad and make it .js extension for e.g -> program.js)
+(Run i Cmd using this command -> node program.js)
+--------------------------------------------------------------------------------------
+
+const readline = require("readline");
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
+
+rl.question("Enter a number: ", (input) => {
+  let n = Number(input);
+  rl.close();
+  printPattern(n);
+});
+
+function printPattern(n) {
+  for (var i = n; i > 1; i--) {
+    var data = Array.from({ length: i }, (_, j) => j + 1);
+    console.log(data.join(" "));
+  }
+}
+
+--------------------------------------------------------------------------------------
+3. Write a Program to print first 20 Fibonacci numbers (take input through command line)
+(create a file using notepad and make it .js extension for e.g -> program.js)
+(Run i Cmd using this command -> node program.js)
+--------------------------------------------------------------------------------------
+
+const readline = require("readline");
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
+
+rl.question("Enter a number: ", (input) => {
+  let n = Number(input);
+  rl.close();
+  printFibonacci(n);
+});
+
+function printFibonacci(n) {
+  var data = [0, 1];
+  var i = 2;
+  while (data.length < n) {
+    data.push(data[i - 2] + data[i - 1]);
+    i++;
+  }
+  console.log(data.join(" "));
+}
+
+--------------------------------------------------------------------------------------
+4. Write a program to print prime nos between 1 to 100
+(create a file using notepad and make it .js extension for e.g -> program.js)
+(Run i Cmd using this command -> node program.js)
+--------------------------------------------------------------------------------------
+
+function isPrime(n) {
+  if (n < 2) return false;
+  for (let i = 2; i * i <= n; i++) {
+    if (n % i === 0) return false;
+  }
+  return true;
+}
+
+var data = [];
+for (var i = 1; i < 100; i++) {
+  if (isPrime(i)) data.push(i);
+}
+console.log(data.join(" "));

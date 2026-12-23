@@ -1,0 +1,143 @@
+======================================================================================
+Practical 3
+======================================================================================
+Implementation of Asynchronous Array Operations in Node.js through event-driven
+programming with event emitter
+--------------------------------------------------------------------------------------
+1. Create an application to demonstrate various Node.js Events in event emitter class
+(create program.js file in vs code)
+--------------------------------------------------------------------------------------
+
+const EventEmitter = require("events");
+const eventEmitter = new EventEmitter();
+
+function startEvent() {
+  console.log("Start event occurred");
+}
+
+function dataEvent(message) {
+  console.log("Data event occurred: " + message);
+}
+
+function stopEvent() {
+  console.log("Stop event occurred");
+}
+
+eventEmitter.on("start", startEvent);
+eventEmitter.on("data", dataEvent);
+eventEmitter.on("stop", stopEvent);
+
+eventEmitter.emit("start");
+eventEmitter.emit("data", "Hello EventEmitter");
+eventEmitter.emit("stop");
+
+--------------------------------------------------------------------------------------
+2. Create functions to sort, reverse and search for an element in an array. Register
+   and trigger these functions using events
+(create program.js file in vs code)
+--------------------------------------------------------------------------------------
+
+const EventEmitter = require("events");
+const eventEmitter = new EventEmitter();
+
+let numbers = [40, 10, 30, 20, 50];
+
+function sortArray() {
+  let sortedArray = [...numbers].sort((a, b) => a - b);
+  console.log("Sorted Array: " + sortedArray);
+}
+
+function reverseArray() {
+  let reversedArray = [...numbers].reverse();
+  console.log("Reversed Array: " + reversedArray);
+}
+
+function searchElement(element) {
+  if (numbers.includes(element)) {
+    console.log(element + " is found in the array");
+  } else {
+    console.log(element + " is not found in the array");
+  }
+}
+
+eventEmitter.on("sort", sortArray);
+eventEmitter.on("reverse", reverseArray);
+eventEmitter.on("search", searchElement);
+
+console.log("Original Array: " + numbers);
+
+eventEmitter.emit("sort");
+eventEmitter.emit("reverse");
+eventEmitter.emit("search", 30);
+
+------------------------------------------------------------------
+			USER DEFINED Q2
+------------------------------------------------------------------
+const EventEmitter = require("events");
+const readline = require("readline/promises");
+const { stdin: input, stdout: output } = require("process");
+
+const eventEmitter = new EventEmitter();
+const rl = readline.createInterface({ input, output });
+
+let numbers = [];
+
+function sortArray() {
+  const sortedArray = [...numbers].sort((a, b) => a - b);
+  console.log("Sorted Array:", sortedArray);
+}
+
+function reverseArray() {
+  const reversedArray = [...numbers].reverse();
+  console.log("Reversed Array:", reversedArray);
+}
+
+function searchElement(element) {
+  if (numbers.includes(element)) {
+    console.log(`${element} is found in the array`);
+  } else {
+    console.log(`${element} is not found in the array`);
+  }
+}
+
+eventEmitter.on("sort", sortArray);
+eventEmitter.on("reverse", reverseArray);
+eventEmitter.on("search", searchElement);
+
+async function main() {
+  try {
+    const rawArray = await rl.question(
+      "Enter numbers separated by spaces or commas (e.g. 40, 10, 30, 20, 50): "
+    );
+
+    numbers = rawArray
+      .split(/[\s,]+/)
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0)
+      .map(Number);
+
+    if (numbers.length === 0 || numbers.some(Number.isNaN)) {
+      console.log("Invalid input. Please enter valid numbers.");
+      return;
+    }
+
+    console.log("Original Array:", numbers);
+
+    // Automatically print both sorted and reversed arrays
+    eventEmitter.emit("sort");
+    eventEmitter.emit("reverse");
+
+    // Only ask for the element to search
+    const target = Number(await rl.question("\nEnter element to search: "));
+    if (Number.isNaN(target)) {
+      console.log("Please enter a valid number.");
+    } else {
+      eventEmitter.emit("search", target);
+    }
+  } finally {
+    rl.close();
+  }
+}
+
+main();
+

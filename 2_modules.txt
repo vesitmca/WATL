@@ -1,0 +1,125 @@
+======================================================================================
+Practical 2
+======================================================================================
+Implementation of Node.js modules
+--------------------------------------------------------------------------------------
+1. Write a program to print information about the computer's operating system using
+   the OS module (use any 5 methods)
+(create a file using notepad and make it .js extension for e.g -> program.js)
+(Run i Cmd using this command -> node program.js)
+--------------------------------------------------------------------------------------
+
+const os = require('os');
+
+console.log("Operating System Information");
+console.log("----------------------------");
+console.log("Operating System:", os.type());
+console.log("Operating System:", os.hostname());
+console.log("Operating System:", os.uptime());
+console.log("OS Platform:", os.platform());
+console.log("OS Release:", os.release());
+console.log("CPU Architecture:", os.arch());
+
+--------------------------------------------------------------------------------------
+2. Print "Hello" every 500 milliseconds using the Timer Module. The message should be
+   printed exactly 10 times. Use SetInterval, ClearInterval and SetTimeout methods
+(create a file using notepad and make it .js extension for e.g -> program.js)
+(Run i Cmd using this command -> node program.js)
+
+------------>>>>>>>>>>>IMPORTANT: Press Ctrl + C to stop the loop<<<<<<<<<<<------------
+--------------------------------------------------------------------------------------
+
+let count = 0;
+
+const interval = setInterval(() => {
+  console.log("Hello");
+  count++;
+  if (count === 10) {
+    clearInterval(interval);
+  }
+}, 500);
+
+setTimeout(() => {
+  console.log("Timer completed.");
+}, 5500);
+
+--------------------------------------------------------------------------------------
+3. Create a Calculator Node.js Module with functions add, subtract, multiply and
+   Divide. And use the Calculator module in another Node.js file
+In VS Code, create 2 files, 1st -> calc.js and 2nd -> calcDemo.js, Paste the below code and execute calcDemo.js in VS terminal itself type -> node calcDemo.js
+--------------------------------------------------------------------------------------
+
+---------- File 1: calc.js (the module) ----------
+
+function add(a, b) {
+  return a + b;
+}
+
+function subtract(a, b) {
+  return a - b;
+}
+
+function multiply(a, b) {
+  return a * b;
+}
+
+function divide(a, b) {
+  if (b === 0) {
+    return "Cannot divide by zero";
+  }
+  return a / b;
+}
+
+module.exports = {
+  add,
+  subtract,
+  multiply,
+  divide
+};
+
+---------- File 2: calcDemo.js (imports and uses calc.js) ----------
+
+const calculator = require('./calculator');
+
+const a = 20;
+const b = 5;
+
+console.log("Calculator Operations");
+console.log("---------------------");
+console.log("Addition:", calculator.add(a, b));
+console.log("Subtraction:", calculator.subtract(a, b));
+console.log("Multiplication:", calculator.multiply(a, b));
+console.log("Division:", calculator.divide(a, b));
+
+--------------------------------------------------------------------------------------
+4. Create a circle module with functions to find the area and perimeter of a circle
+   and use it
+In VS Code, create 2 files, 1st -> circle.js and 2nd -> circleDemo.js, Paste the below code and execute circleDemo.js in VS terminal itself type -> node circleDemo.js
+--------------------------------------------------------------------------------------
+
+---------- File 1: circle.js (the module) ----------
+
+function area(radius) {
+  return Math.PI * radius * radius;
+}
+
+function perimeter(radius) {
+  return 2 * Math.PI * radius;
+}
+
+module.exports = {
+  area,
+  perimeter
+};
+
+---------- File 2: circleDemo.js (imports and uses circle.js) ----------
+
+const circle = require('./circle');
+
+const radius = 5;
+
+console.log("Circle Calculations");
+console.log("-------------------");
+console.log("Radius:", radius);
+console.log("Area:", circle.area(radius).toFixed(2));
+console.log("Perimeter:", circle.perimeter(radius).toFixed(2));

@@ -1,0 +1,48 @@
+======================================================================================
+Practical 5
+======================================================================================
+Implementation of Basic File Handling Operations in Node.js
+--------------------------------------------------------------------------------------
+1. Create a Node.js application to create a new file using the fs module
+--------------------------------------------------------------------------------------
+
+const fs = require('fs');
+
+fs.open('demo.txt', 'w', (err, file) => {
+  if (err) throw err;
+  console.log('File created successfully!');
+});
+
+--------------------------------------------------------------------------------------
+2. Create a Node.js application to write data into a file using the fs module
+--------------------------------------------------------------------------------------
+
+const fs = require('fs');
+
+fs.writeFile('demo.txt', 'Welcome to Node.js File Handling!', (err) => {
+  if (err) throw err;
+  console.log('Data written successfully!');
+});
+
+--------------------------------------------------------------------------------------
+3. Create a Node.js application to read the contents of a file and display them on
+   the console using the fs module
+--------------------------------------------------------------------------------------
+
+const fs = require('fs');
+
+fs.readFile('demo.txt', 'utf8', (err, data) => {
+  if (err) throw err;
+  console.log('File Content:', data);
+});
+
+--------------------------------------------------------------------------------------
+4. Create a Node.js application to delete an existing file using the fs module
+--------------------------------------------------------------------------------------
+
+const fs = require('fs');
+
+fs.unlink('demo.txt', (err) => {
+  if (err) throw err;
+  console.log('File deleted successfully!');
+});

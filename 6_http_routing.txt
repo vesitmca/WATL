@@ -1,0 +1,376 @@
+======================================================================================
+Practical 6
+======================================================================================
+Implement HTTP Server and serve Files and videos and render pages using Routing
+--------------------------------------------------------------------------------------
+1. HTTP Server Serving HTML, CSV, JSON, and PDF Files
+   (Save as file_server.js. Keep index.html, data.csv, data.json and sample.pdf
+   in the same directory as the script.)
+Create 4 mock data files (data.csv, data.json, index.html, sample.pdf)
+And one main program file name it as (file_server.js)
+--------------------------------------------------------------------------------------
+File name: file_server.js
+------------------
+
+const http = require("http");
+const PORT = 3000;
+const navStyles = `
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; line-height: 1.6; }
+    nav a { margin-right: 16px; font-size: 1.05rem; }
+    .back-btn { display: inline-block; margin-top: 24px; padding: 8px 14px; border: 1px solid #333; text-decoration: none; color: #000; }
+    pre { background: #f4f4f4; padding: 14px; overflow-x: auto; }
+  </style>
+`;
+
+const server = http.createServer((req, res) => {
+  const url = req.url.split("?")[0];
+
+  if (url === "/") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(`
+      <!DOCTYPE html>
+      <html>
+        <head><title>Node.js Server Home</title>${navStyles}</head>
+        <body>
+          <h1>Hello from Node.js Server</h1>
+          <p>Select a format below to navigate:</p>
+          <nav>
+            <a href="/html">HTML</a>
+            <a href="/pdf">PDF</a>
+            <a href="/csv">CSV</a>
+            <a href="/json">JSON</a>
+          </nav>
+        </body>
+      </html>
+    `);
+    return;
+  }
+
+  if (url === "/html") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(`
+      <!DOCTYPE html>
+      <html>
+        <head><title>HTML Page</title>${navStyles}</head>
+        <body>
+          <h2>HTML Page</h2>
+          <p>Hello from Node.js Server — rendered as an HTML page.</p>
+          <a class="back-btn" href="/">Back</a>
+        </body>
+      </html>
+    `);
+    return;
+  }
+
+  if (url === "/json") {
+    const payload = { message: "Hello from Node.js Server", format: "json" };
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(`
+      <!DOCTYPE html>
+      <html>
+        <head><title>JSON View</title>${navStyles}</head>
+        <body>
+          <h2>JSON Output</h2>
+          <pre>${JSON.stringify(payload, null, 2)}</pre>
+          <a class="back-btn" href="/">Back</a>
+        </body>
+      </html>
+    `);
+    return;
+  }
+
+  if (url === "/csv") {
+    const csvData = "id,name,role\n1,Aarav,Developer\n2,Meera,Designer";
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(`
+      <!DOCTYPE html>
+      <html>
+        <head><title>CSV View</title>${navStyles}</head>
+        <body>
+          <h2>CSV Output</h2>
+          <pre>${csvData}</pre>
+          <a class="back-btn" href="/">Back</a>
+        </body>
+      </html>
+    `);
+    return;
+  }
+
+  if (url === "/pdf") {
+    // Minimal valid single-page PDF so the browser actually displays a PDF
+    const pdfContent = `%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 55 >> stream
+BT /F1 18 Tf 72 700 Td (Hello from Node.js Server - PDF) Tj ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000346 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+416
+%%EOF`;
+
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(`
+      <!DOCTYPE html>
+      <html>
+        <head><title>PDF View</title>${navStyles}</head>
+        <body>
+          <h2>PDF Page</h2>
+          <iframe src="/pdf/raw" width="100%" height="420" style="border:1px solid #ccc;"></iframe>
+          <br />
+          <a class="back-btn" href="/">Back</a>
+        </body>
+      </html>
+    `);
+    return;
+  }
+
+  if (url === "/pdf/raw") {
+    const pdfContent = `%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 55 >> stream
+BT /F1 18 Tf 72 700 Td (Hello from Node.js Server - PDF) Tj ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000346 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+416
+%%EOF`;
+
+    res.writeHead(200, {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": 'inline; filename="sample.pdf"',
+    });
+    res.end(Buffer.from(pdfContent, "utf8"));
+    return;
+  }
+
+  res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+  res.end(`<h2>404 Not Found</h2><a class="back-btn" href="/">Back</a>`);
+});
+
+server.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
+
+data.csv---------------
+------------------
+Create data.csv in Microsoft excel with 3 to 4 rows and cols of data
+ID	Name		Branch
+1	Piyush		MCA
+2	Rahul		CSE
+
+data.json--------------
+------------------
+{
+  "status": "success",
+  "message": "Serving JSON data"
+}
+
+index.html--------------
+------------------
+<!DOCTYPE html>
+<html>
+<head><title>Test HTML</title></head>
+<body><h1>Hello from Node.js Server!</h1></body>
+</html>
+
+Download any sample pdf from browser and save it as sample.pdf
+
+--------------------------------------------------------------------------------------
+2. HTTP Server Streaming a Video File Using Piping
+   (Save as video_server.js. Keep a video file named sample.mp4 in the working
+   directory.)
+(In terminal of VS code run -> node video_server.js)
+--------------------------------------------------------------------------------------
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = 3001;
+const VIDEO_PATH = path.join(__dirname, 'sample.mp4');
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/video' || req.url === '/') {
+    fs.stat(VIDEO_PATH, (err, stats) => {
+      if (err) {
+        if (err.code === 'ENOENT') {
+          res.writeHead(404, { 'Content-Type': 'text/plain' });
+          return res.end('Video file not found. Place a sample.mp4 file in the directory.');
+        }
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        return res.end('Server Error');
+      }
+
+      const fileSize = stats.size;
+      const range = req.headers.range;
+
+      // Handle HTTP Range headers for video seeking and streaming chunks
+      if (range) {
+        const parts = range.replace(/bytes=/, "").split("-");
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+        const chunksize = (end - start) + 1;
+        const fileStream = fs.createReadStream(VIDEO_PATH, { start, end });
+
+        res.writeHead(206, {
+          'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': chunksize,
+          'Content-Type': 'video/mp4',
+        });
+
+        // Pipe the read stream directly into the response writable stream
+        fileStream.pipe(res);
+      } else {
+        // Fallback for non-range requests
+        res.writeHead(200, {
+          'Content-Length': fileSize,
+          'Content-Type': 'video/mp4',
+        });
+        fs.createReadStream(VIDEO_PATH).pipe(res);
+      }
+    });
+  } else {
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end('404 Not Found');
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`Video Streaming Server running at http://localhost:${PORT}/video`);
+});
+
+--------------------------------------------------------------------------------------
+3. College Website with 3 HTML Pages & Custom Routing
+
+   Directory structure:
+   college-app/
+   |-- public/
+   |     |-- home.html
+   |     |-- about.html
+   |     `-- contact.html
+   `-- server.js
+--------------------------------------------------------------------------------------
+
+---------- File: public/home.html ----------
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>College Home</title>
+</head>
+<body>
+<nav>
+<a href="/">Home</a> | <a href="/about">About Me</a> | <a href="/contact">Contact</a>
+</nav>
+<hr>
+<h1>Welcome to Vivekanand Institute of Technology</h1>
+<p>Our institution is dedicated to academic excellence and groundbreaking research.</p>
+<h2>Department of MCA</h2>
+<p>The MCA Department offers cutting-edge curriculum in AI, Web Technologies, Cloud Computing, and Software Engineering.</p>
+</body>
+</html>
+
+---------- File: public/about.html ----------
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>About Me</title>
+</head>
+<body>
+<nav>
+<a href="/">Home</a> | <a href="/about">About Me</a> | <a href="/contact">Contact</a>
+</nav>
+<hr>
+<h1>About Me</h1>
+<p><strong>Name:</strong> Student Name</p>
+<p><strong>Roll No:</strong> 00 </p>
+<p><strong>Branch:</strong> MCA</p>
+<p><strong>Bio:</strong> I am a MCA student interested software development.</p>
+</body>
+</html>
+
+---------- File: public/contact.html ----------
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contact Us</title>
+</head>
+<body>
+<nav>
+<a href="/">Home</a> | <a href="/about">About Me</a> | <a href="/contact">Contact</a>
+</nav>
+<hr>
+<h1>Contact Information</h1>
+<p><strong>Department Office:</strong> Block B, Room 204</p>
+<p><strong>Email:</strong> contact@abcinstitute.edu</p>
+<p><strong>Phone:</strong> +1234567890</p>
+</body>
+</html>
+
+---------- File: server.js (Routing Server) ----------
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = 4000;
+
+// Mapping routes to corresponding HTML file names
+const routes = {
+  '/': 'home.html',
+  '/home': 'home.html',
+  '/about': 'about.html',
+  '/contact': 'contact.html'
+};
+
+const server = http.createServer((req, res) => {
+  const fileName = routes[req.url];
+  if (fileName) {
+    const filePath = path.join(__dirname, 'public', fileName);
+    fs.readFile(filePath, 'utf-8', (err, content) => {
+      if (err) {
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        res.end('500 Internal Server Error');
+      } else {
+        res.writeHead(200, { 'Content-Type': 'text/html' });
+        res.end(content);
+      }
+    });
+  } else {
+    res.writeHead(404, { 'Content-Type': 'text/html' });
+    res.end('<h1>404 Page Not Found</h1><p>The page you requested does not exist.</p>');
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`College website server running at http://localhost:${PORT}/`);
+});
