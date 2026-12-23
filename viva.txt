@@ -1,0 +1,247 @@
+================================================================================
+COMPREHENSIVE WATL VIVA VOCE NOTES (FYMCA, Div A - VESIT)
+Covers Practicals 1-11, Assignment 2, and Course Theory
+================================================================================
+
+--------------------------------------------------------------------------------
+PART 1: WHAT IS USED FOR WHAT (QUICK REFERENCE)
+--------------------------------------------------------------------------------
+
+NODE.JS MODULES:
+- http (Built-in): Create web servers, inspect requests, write headers/responses, and stream data chunks. Key methods: createServer(), listen(), req.url, req.method, res.writeHead(), res.end().
+- fs (Built-in): File and directory I/O in callback, synchronous (*Sync), and promise (fs.promises) forms. Key methods: open(), write(), close(), writeFile(), appendFile(), readFile(), rename(), stat(), unlink(), createReadStream().
+- path (Built-in): Cross-platform file path parsing and joining. Key methods: join(), basename(), dirname(), extname().
+- os (Built-in): Read host OS metadata and resource usage. Key methods: hostname(), platform(), type(), release(), arch(), totalmem(), freemem(), uptime(), userInfo().
+- events (Built-in): Observer-pattern event handling via EventEmitter. Key methods: on(), addListener(), once(), emit(), removeListener(), listenerCount(), eventNames().
+- timers (Global, no require needed): Schedule, repeat, or cancel callbacks on the event loop. Key functions: setTimeout(), setInterval(), setImmediate(), clearTimeout(), clearInterval(), clearImmediate(), ref(), unref().
+- readline (Built-in): Interactive command-line prompts via stdin and stdout. Key methods: createInterface(), question(), close().
+- mysql2 (Third-party via npm): Connect Node.js to MySQL 8+ and run parameterized SQL queries. Key methods: createConnection(), connect(), query(), end(), createPool().
+
+TYPESCRIPT FEATURES:
+- Explicit & inferred types: Catch type mismatches at compile time (e.g., let msg: string = "Hi"; vs let n = 10;).
+- any vs unknown: any disables type checking; unknown requires type checking/narrowing (like typeof) before use.
+- never: Represents unreachable code or functions that always throw errors.
+- Union types (|): Allow a variable or parameter to accept multiple types (e.g., string | number).
+- Optional & default parameters: Flexible signatures (e.g., c?: number, year: number = new Date().getFullYear()).
+- Function overloads: Multiple typed call signatures sharing one implementation.
+- Tuples: Fixed-order arrays holding heterogeneous types (e.g., [number, string]).
+- Classes & access modifiers: OOP encapsulation with public, private, protected, inheritance (extends/super), and static members.
+
+ANGULAR BUILDING BLOCKS:
+- Component: Controls a view with HTML template, TypeScript class, CSS selector, and scoped styles (@Component).
+- NgModule: Classic container grouping declarations, imports, providers, exports, and bootstrap (@NgModule).
+- Directives: Structural directives alter DOM shape (*ngIf, *ngFor, ngSwitch, @if, @for); attribute directives alter appearance/behavior (ngClass, ngStyle).
+- Pipes: Transform values for display without mutating source data (uppercase, lowercase, titlecase, slice, number, percent, currency, date, json, and custom @Pipe).
+- Forms: Capture input and track validity via FormsModule (template-driven: ngForm, ngModel) or ReactiveFormsModule (reactive: FormGroup, FormControl, Validators).
+- Router / SPA: Client-side view switching without full browser reloads (RouterModule.forRoot(routes), routerLink, routerLinkActive, <router-outlet>).
+- Services & DI: Share reusable logic or state across components (@Injectable({ providedIn: 'root' }) + constructor injection).
+
+
+--------------------------------------------------------------------------------
+PART 2: PRACTICAL-WISE VIVA Q&A
+--------------------------------------------------------------------------------
+
+PRACTICAL 1: INTRODUCTION TO NODE.JS & BASIC JS PROGRAMS
+--------------------------------------------------------
+[Basic] Q: What is Node.js? Is it a programming language or web framework?
+A: Node.js is an open-source, cross-platform JavaScript runtime built on Chrome's V8 engine (combining JavaScript and C++). It is neither a language nor a web framework.
+
+[Basic] Q: What does REPL stand for, and how do you exit it?
+A: Read-Eval-Print-Loop. Exit by typing .exit or pressing Ctrl+C twice.
+
+[Intermediate - Code] Q: Why does process.argv start user arguments at index 2?
+A: process.argv[0] is the path to the node executable and process.argv[1] is the script path. User CLI arguments start at index 2.
+
+[Intermediate - Code] Q: In isPrime(num), why check divisors only up to Math.sqrt(num)?
+A: If a number n is composite (n = a * b), at least one factor must be less than or equal to sqrt(n). Checking beyond that only repeats factor pairs.
+
+[Advanced] Q: Compare Node.js's single-threaded event loop model with the traditional thread-per-request model.
+A: Traditional servers (like Apache/Tomcat) assign one thread per client request and block that thread during I/O, raising memory and context-switch overhead. Node.js runs JavaScript on one main thread with an event loop and offloads blocking I/O to the OS or worker thread pool, making it ideal for I/O-bound concurrent apps (though CPU-heavy tasks can block the loop).
+
+
+PRACTICAL 2: NODE.JS MODULES (OS, TIMERS & CUSTOM MODULES)
+----------------------------------------------------------
+[Basic] Q: What are the three types of Node.js modules?
+A: 1) Core/built-in modules (fs, http, os), 2) Local/custom modules (./calculator, ./circle), 3) Third-party modules installed via npm (mysql2, express).
+
+[Intermediate - Code] Q: Why write require('./calculator') instead of require('calculator')?
+A: The leading ./ tells Node.js to load a local relative file path instead of looking inside core modules or node_modules.
+
+[Intermediate - Code] Q: Difference between exports.fn = ... and module.exports = { ... }?
+A: exports is initially an alias pointing to module.exports. Adding properties to exports works, but reassigning exports = { ... } breaks the alias. Reassigning module.exports = { ... } directly replaces what require() returns.
+
+[Advanced] Q: In Program 2, how do clearInterval() and setTimeout() work together to print "Hello" 10 times?
+A: Once count === 10, clearInterval(interval) cancels any further repeating ticks, and setTimeout(..., 500) prints the completion message once after the final delay.
+
+
+PRACTICAL 3: NODE.JS EVENTS & EVENTEMITTER
+------------------------------------------
+[Basic] Q: Which design pattern does EventEmitter follow?
+A: The observer (publish-subscribe) pattern: an emitter fires named events and registered listener callbacks execute in response.
+
+[Intermediate - Code] Q: Difference between on() / addListener() and once()?
+A: on() keeps the listener active for every matching emit(). once() runs the listener only the first time the event fires and then automatically removes it.
+
+[Intermediate - Code] Q: Why does numbers.sort((a, b) => a - b) need a comparator function?
+A: By default, Array.prototype.sort() converts items to strings and sorts in UTF-16 lexicographical order, which mis-orders numbers (e.g., 10 before 2).
+
+[Advanced] Q: Are EventEmitter listeners synchronous or asynchronous?
+A: Synchronous by default, called in registration order when emit() runs. You can make a listener asynchronous by wrapping its logic in setImmediate() or process.nextTick().
+
+
+PRACTICAL 4: TIMERS & EVENT LOOP PHASES
+---------------------------------------
+[Basic] Q: Do timer functions require require('timers')?
+A: No. setTimeout(), setInterval(), and setImmediate() are global functions in Node.js.
+
+[Intermediate - Code] Q: What is the execution order of sync code, process.nextTick(), Promises, setTimeout(), and setImmediate()?
+A: 1) Synchronous code, 2) process.nextTick() queue, 3) Promise microtasks, 4) Expired setTimeout()/setInterval() callbacks (timers phase), 5) setImmediate() callbacks (check phase).
+
+[Intermediate - Code] Q: How are timers cancelled?
+A: Pass the handle returned by the timer function into clearTimeout(), clearInterval(), or clearImmediate().
+
+[Advanced] Q: Why can recursive process.nextTick() starve the event loop? What do unref() and ref() do?
+A: The nextTick queue drains before the event loop advances to the next phase, so infinite recursion blocks I/O and timers. unref() allows the process to exit even if a timer is still pending; ref() restores keep-alive behavior.
+
+
+PRACTICAL 5: FILE HANDLING (fs MODULE)
+--------------------------------------
+[Basic] Q: What is the error-first callback convention in Node.js?
+A: Async callbacks take err as the first argument: function(err, data). You always check err before using data.
+
+[Intermediate - Code] Q: What is a file descriptor (fd), and why close it with fs.close()?
+A: A non-negative integer handle assigned by the OS to identify an open file. Closing it releases system resources and prevents descriptor leaks.
+
+[Intermediate - Code] Q: Difference between 'w+' and 'wx' flags in fs.open()?
+A: 'w+' opens for reading and writing, creating the file or truncating it if it exists. 'wx' is exclusive creation and fails with EEXIST if the file already exists.
+
+[Advanced] Q: Why avoid fs.readFileSync() in a web server, and how does fs.promises help?
+A: Sync methods block the single main thread, stalling all other users until disk I/O finishes. fs.promises with async/await keeps I/O non-blocking while avoiding deeply nested callback hell.
+
+
+PRACTICAL 6: HTTP SERVERS, FILE SERVING, STREAMING & ROUTING
+------------------------------------------------------------
+[Basic] Q: Why is the Content-Type header important?
+A: It tells the browser the MIME type of the response body (text/html, text/csv, application/json, application/pdf, video/mp4) so it renders or handles the file correctly.
+
+[Intermediate - Code] Q: Why use fs.createReadStream().pipe(res) instead of fs.readFile() for video streaming?
+A: readFile() loads the entire file into RAM before sending. Streams send chunks incrementally, keep memory usage low, start playback immediately, and handle backpressure automatically.
+
+[Intermediate - Code] Q: How is routing implemented in plain Node.js http module?
+A: By inspecting req.url (and optionally req.method) with if-else or switch statements, returning matching resources or a 404 response for unknown URLs.
+
+[Advanced] Q: What limitations exist in basic req.url routing and simple piping?
+A: Query strings (like /html?v=1) break exact req.url matches unless parsed with new URL(). For video seeking, a production server also needs HTTP 206 Partial Content and Range header handling.
+
+
+PRACTICAL 7: DATABASE CONNECTIVITY WITH MYSQL
+---------------------------------------------
+[Basic] Q: Difference between DDL and DML with examples?
+A: DDL defines structure (CREATE DATABASE, CREATE TABLE, DROP TABLE). DML manipulates data (INSERT, SELECT, UPDATE, DELETE).
+
+[Intermediate - Code] Q: Why use ? placeholders in con.query()?
+A: Parameterized queries separate SQL commands from user values, safely escaping inputs and preventing SQL injection attacks.
+
+[Intermediate - Code] Q: How does bulk insertion work in mysql2?
+A: Using 'INSERT INTO student (rollno, name, address) VALUES ?' and passing [values] (an array of row arrays) inserts multiple records in one query.
+
+[Advanced] Q: Why is callback chaining used in student_db.js? Compare connection.end() vs mysql.createPool().
+A: Because queries are asynchronous, dependent steps (create DB -> create table -> insert -> update -> delete) must run inside previous callbacks. connection.end() closes a single connection gracefully; createPool() maintains reusable connections for high-traffic apps.
+
+
+PRACTICAL 8: TYPESCRIPT SETUP, TYPES, FUNCTIONS & OOP
+-----------------------------------------------------
+[Basic] Q: Why can't browsers run raw TypeScript directly?
+A: TypeScript includes static type annotations and compile-time syntax that must be checked and transpiled into standard JavaScript (tsc) before execution.
+
+[Intermediate - Code] Q: In getDay(year = new Date().getFullYear(), month), why does getDay(undefined, 3) use the default year?
+A: Default parameter values apply when an argument is omitted or explicitly undefined.
+
+[Intermediate - Code] Q: In the Book class, why is bookList static?
+A: A static field belongs to the class itself rather than individual objects, allowing all Book instances to share one central list.
+
+[Advanced] Q: Compare unknown vs any. Name the main components of TypeScript.
+A: any disables type checking completely; unknown is safer because it forces type narrowing before use. Main components: Core TypeScript compiler (type-checking/transpilation), standalone CLI (tsc), and Language Service (IDE IntelliSense/refactoring).
+
+
+PRACTICAL 9: ANGULAR ARCHITECTURE, DIRECTIVES & PIPES
+-----------------------------------------------------
+[Basic] Q: What are the three types of Angular directives?
+A: 1) Component directives (have templates), 2) Structural directives (add/remove DOM elements), 3) Attribute directives (change appearance/behavior).
+
+[Intermediate - Code] Q: Difference between ngClass and ngStyle?
+A: ngClass dynamically adds or removes CSS class names. ngStyle sets inline CSS property-value pairs directly.
+
+[Intermediate - Code] Q: What does number:'1.2-3' mean? Do pipes modify the original data?
+A: Minimum 1 integer digit, minimum 2 fraction digits, maximum 3 fraction digits (rounded). Pipes are non-mutating display transforms; original component properties stay unchanged.
+
+[Advanced] Q: How do you create a custom pipe?
+A: Generate with ng generate pipe pipes/usdinr, decorate with @Pipe({ name: 'usdinr' }), implement PipeTransform, and define transform(value, ...args).
+
+
+PRACTICAL 10: ANGULAR FORMS (TEMPLATE-DRIVEN & REACTIVE)
+--------------------------------------------------------
+[Basic] Q: Which modules are required for the two Angular form approaches?
+A: FormsModule for template-driven forms; ReactiveFormsModule for reactive forms.
+
+[Intermediate - Code] Q: Compare template-driven vs reactive forms.
+A: Template-driven defines form logic in HTML using ngModel, #f="ngForm", and HTML5 attributes (best for simple forms). Reactive defines the model in TypeScript using FormGroup, FormControl, and Validators, bound via [formGroup] and formControlName (best for complex/dynamic forms and easier testing).
+
+[Intermediate - Code] Q: What do invalid and touched mean on a form control?
+A: invalid is true when at least one validation rule fails. touched is true after the user focuses and leaves (blurs) the field. Combining them (invalid && touched) avoids showing errors before the user interacts.
+
+[Advanced] Q: How do you disable a submit button until a form is valid?
+A: Use property binding: [disabled]="loginForm.invalid" or [disabled]="regForm.invalid".
+
+
+PRACTICAL 11: ANGULAR ROUTING & SPA
+-----------------------------------
+[Basic] Q: What is a Single Page Application (SPA)?
+A: An app that loads one HTML page initially and updates views dynamically in the browser using JavaScript without full-page reloads.
+
+[Intermediate - Code] Q: Why use routerLink instead of href for internal links?
+A: href triggers a full browser page reload and resets app state. routerLink lets the Angular Router swap only the component inside <router-outlet> without reloading.
+
+[Intermediate - Code] Q: What is the purpose of [routerLinkActiveOptions]="{ exact: true }" on the Home link?
+A: It ensures the active CSS class is applied only when the URL matches exactly '/', not when it merely starts with '/'.
+
+[Advanced] Q: What does the wildcard route { path: '**', redirectTo: '' } do?
+A: It catches any URL that doesn't match a defined route and redirects the user safely back to the home route.
+
+
+ASSIGNMENT 2: MYSQL FETCH, TS LOOPS & ANGULAR SERVICE (DI)
+----------------------------------------------------------
+[Basic] Q: What is a Service in Angular, and why use Dependency Injection (DI)?
+A: A service is a class decorated with @Injectable that holds reusable business logic or data. DI supplies a shared instance via the component's constructor, keeping components focused on the view.
+
+[Intermediate - Code] Q: What is the difference between for...in and for...of in TypeScript?
+A: for...in iterates over indexes/keys (0, 1, 2...). for...of iterates over the actual element values ("Sunday", "Monday"...).
+
+[Advanced] Q: What does providedIn: 'root' do in @Injectable({ providedIn: 'root' })?
+A: It registers the service as a singleton in the root injector, making the same shared instance available application-wide and allowing tree-shaking if unused.
+
+
+--------------------------------------------------------------------------------
+PART 3: HIGH-FREQUENCY CROSS-TOPIC COMPARISONS
+--------------------------------------------------------------------------------
+
+1. Blocking (Sync) vs Non-Blocking (Async):
+   Sync blocks the main thread until I/O completes (e.g., readFileSync). Async delegates I/O and resumes via callback/Promise when ready (e.g., readFile), keeping the server responsive.
+
+2. Callbacks vs Promises / async-await:
+   Callbacks pass a continuation function (risk of callback hell). Promises and async/await make asynchronous steps read sequentially with centralized try/catch error handling.
+
+3. JavaScript vs TypeScript:
+   JS is dynamically typed and runs directly in browsers/Node. TS is a statically typed superset that adds compile-time checks, interfaces, access modifiers, and better IDE tooling before transpiling to JS.
+
+4. Angular CSS Priority Order (Highest to Lowest):
+   Inline style > Internal <style> > Component CSS file > Global styles.css.
+
+5. Interpolation {{ }} vs Property Binding [prop]:
+   Interpolation converts expressions to strings for text content. Property binding binds directly to DOM properties (including booleans like [disabled]="true" or objects).
+
+6. NgModule vs Standalone Components:
+   NgModule declares components/pipes inside app.module.ts. Standalone components (modern Angular) omit NgModules and declare their own imports: [...] array directly in @Component.
+
+7. SPA vs MPA (Multi-Page Application):
+   SPA loads one shell and swaps views dynamically (faster navigation, heavier initial bundle, JS-dependent). MPA requests a fresh HTML document from the server on every click (better default SEO, full page reload each time).
