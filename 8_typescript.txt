@@ -1,0 +1,149 @@
+======================================================================================
+Practical 8
+======================================================================================
+Installation, Setup and Programs on TypeScript
+--------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------
+Installation and Setup
+--------------------------------------------------------------------------------------
+
+Where to type: Command Prompt (CMD)
+
+npm install -g typescript   (-g installs it globally)
+tsc -v                      (checks the version)
+
+Create the folder -> D:\prac8
+Open this folder in VS Code (File > Open Folder prac8), 
+then below in Terminal > New Terminal 
+
+tsc --init                  (creates tsconfig.json)
+npm install -g ts-node      (optional, not needed for the run commands below)
+
+Note: "node file.ts" works on Node.js 22.18 or newer. On an older version, compile
+first by typing  tsc  and then run the .js file, for example:  node prog1.js
+
+--------------------------------------------------------------------------------------
+1. Program to demonstrate decision making statements
+--------------------------------------------------------------------------------------
+
+File name  : prog1.ts
+Create in  : VS Code (Explorer > New File > prog1.ts > paste > Ctrl + S)
+Location   : D:\prac8
+How to run : VS Code terminal, inside prac8:  node prog1.ts
+
+// Program: Check if a number is positive/negative and print the day of the week
+// 1. If-Else Decision Making
+let num: number = 15;
+if (num > 0) {
+    console.log(`${num} is a Positive number.`);
+} else if (num < 0) {
+    console.log(`${num} is a Negative number.`);
+} else {
+    console.log("The number is Zero.");
+}
+
+// 2. Switch-Case Decision Making
+let dayNumber: number = 3;
+let dayName: string;
+switch (dayNumber) {
+    case 1:
+        dayName = "Monday";
+        break;
+    case 2:
+        dayName = "Tuesday";
+        break;
+    case 3:
+        dayName = "Wednesday";
+        break;
+    case 4:
+        dayName = "Thursday";
+        break;
+    case 5:
+        dayName = "Friday";
+        break;
+    default:
+        dayName = "Weekend";
+}
+console.log(`Day ${dayNumber} of the week is: ${dayName}`);
+
+--------------------------------------------------------------------------------------
+2. Program to demonstrate functions
+--------------------------------------------------------------------------------------
+
+File name  : prog2.ts
+Create in  : VS Code (Explorer > New File > prog2.ts > paste > Ctrl + S)
+Location   : D:\prac8
+How to run : VS Code terminal, inside prac8:  node prog2.ts
+
+// Program: Demonstration of various TypeScript functions
+
+// 1. Named Function with Explicit Return Type
+function calculateArea(length: number, width: number): number {
+    return length * width;
+}
+
+// 2. Function with an Optional Parameter (indicated by ?)
+function greetUser(name: string, greeting?: string): string {
+    if (greeting) {
+        return `${greeting}, ${name}!`;
+    }
+    return `Hello, ${name}!`;
+}
+
+// 3. Arrow Function
+const isEven = (num: number): boolean => {
+    return num % 2 === 0;
+};
+
+// Executing Functions
+console.log("Area of Rectangle (10x5):", calculateArea(10, 5));
+console.log(greetUser("Student"));
+console.log(greetUser("Student 3", "Good Morning"));
+console.log("Is 8 Even?:", isEven(8));
+
+--------------------------------------------------------------------------------------
+3. Program to demonstrate classes and objects
+--------------------------------------------------------------------------------------
+
+File name  : prog3.ts
+Create in  : VS Code (Explorer > New File > prog3.ts > paste > Ctrl + S)
+Location   : D:\prac8
+How to run : VS Code terminal, inside prac8:  node prog3.ts
+
+// Program: Student Class with Object Creation
+class Student {
+    // Properties
+    private rollNumber: number;
+    public name: string;
+    public marks: number;
+    // Constructor to initialize object properties
+    constructor(rollNumber: number, name: string, marks: number) {
+        this.rollNumber = rollNumber;
+        this.name = name;
+        this.marks = marks;
+    }
+    // Method to display student details
+    public displayDetails(): void {
+        console.log("--- Student Profile ---");
+        console.log(`Roll Number : ${this.rollNumber}`);
+        console.log(`Name        : ${this.name}`);
+        console.log(`Marks       : ${this.marks}`);
+    }
+
+    // Method with conditional logic
+    public getGrade(): string {
+        if (this.marks >= 90) return "A+";
+        if (this.marks >= 75) return "A";
+        if (this.marks >= 50) return "B";
+        return "Fail";
+    }
+}
+
+// Creating Objects (Instantiating the class)
+const student1 = new Student(101, "Student 1", 88);
+const student2 = new Student(102, "Student 2", 42);
+// Accessing Methods
+student1.displayDetails();
+console.log(`Grade       : ${student1.getGrade()}\n`);
+student2.displayDetails();
+console.log(`Grade       : ${student2.getGrade()}`);

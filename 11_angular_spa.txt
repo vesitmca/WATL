@@ -1,0 +1,200 @@
+======================================================================================
+Practical 11
+======================================================================================
+Create an application to demonstrate SPA (Single Page Application)
+--------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------
+1. SPA with Home, About, Courses and Contact pages using Angular Router
+--------------------------------------------------------------------------------------
+
+Where to type: VS Code terminal.
+Create the folder prac11SPA
+Open it in VS Code (File > Open Folder), then Terminal > New Terminal (Ctrl + `)
+
+Step 1: Create the project
+ng new spa-demo
+(Stylesheet: CSS, Server-Side Rendering: No, AI tools: None)
+
+Step 2: Move into the project folder
+cd spa-demo
+
+Step 3: Create the components (each command makes a folder with .ts, .html, .css files)
+ng generate component home
+ng generate component about
+ng generate component courses
+ng generate component contact
+
+Step 4: Run the development Server
+ng serve --open
+
+---------- File 1: src/app/app.routes.ts ----------
+
+File name  : app.routes.ts
+Create in  : VS Code (already made by ng new: open it, delete all, paste, Ctrl + S)
+Location   : prac11SPA\spa-demo\src\app
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+import { Routes } from '@angular/router';
+import { Home } from './home/home';
+import { About } from './about/about';
+import { Courses } from './courses/courses';
+import { Contact } from './contact/contact';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
+  { path: 'home', component: Home },
+  { path: 'about', component: About },
+  { path: 'courses', component: Courses },
+  { path: 'contact', component: Contact },
+  { path: '**', redirectTo: 'home' },
+];
+
+---------- File 2: src/app/app.ts ----------
+
+File name  : app.ts
+Create in  : VS Code (already made by ng new: open it, delete all, paste, Ctrl + S)
+Location   : prac11SPA\spa-demo\src\app
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+import { Component } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {
+  loadedAt = new Date().toLocaleTimeString();
+}
+
+---------- File 3: src/app/app.html ----------
+
+File name  : app.html
+Create in  : VS Code (already made by ng new: open it, delete all, paste, Ctrl + S)
+Location   : prac11SPA\spa-demo\src\app
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+<h1>My SPA Application</h1>
+<p>Page loaded at: {{ loadedAt }}</p>
+<nav>
+  <a routerLink="/home" routerLinkActive="active">Home</a>
+  <a routerLink="/about" routerLinkActive="active">About</a>
+  <a routerLink="/courses" routerLinkActive="active">Courses</a>
+  <a routerLink="/contact" routerLinkActive="active">Contact</a>
+</nav>
+<hr />
+<router-outlet></router-outlet>
+<hr />
+
+<p class="footer">This header, menu and footer stay the same. Only the middle part changes.</p>
+
+---------- File 4: src/app/app.css ----------
+
+File name  : app.css
+Create in  : VS Code (already made by ng new: open it, delete all, paste, Ctrl + S)
+Location   : prac11SPA\spa-demo\src\app
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+h1 {
+  color: darkblue;
+}
+
+nav a {
+  margin-right: 15px;
+  text-decoration: none;
+  color: darkgreen;
+  font-weight: bold;
+}
+
+nav a.active {
+  color: red;
+  border-bottom: 2px solid red;
+}
+
+.footer {
+  color: gray;
+  font-size: 13px;
+}
+
+---------- File 5: src/app/home/home.html ----------
+
+File name  : home.html
+Create in  : VS Code (already made by ng generate: open it, delete all, paste, Ctrl + S)
+Location   : prac11SPA\spa-demo\src\app\home
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+<h2>Home Page</h2>
+<p>Welcome to the Single Page Application built using Angular.</p>
+<p>Click on the menu links and observe that the page does not reload.</p>
+
+---------- File 6: src/app/about/about.html ----------
+
+File name  : about.html
+Create in  : VS Code (already made by ng generate: open it, delete all, paste, Ctrl + S)
+Location   : prac11SPA\spa-demo\src\app\about
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+<h2>About Page</h2>
+<p>This application demonstrates a Single Page Application (SPA).</p>
+<p>Only one HTML page is loaded. The Angular Router changes the content of the page without refreshing it.</p>
+
+---------- File 7: src/app/courses/courses.ts ----------
+
+File name  : courses.ts
+Create in  : VS Code (already made by ng generate: open it, delete all, paste, Ctrl + S)
+Location   : prac11SPA\spa-demo\src\app\courses
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-courses',
+  imports: [],
+  templateUrl: './courses.html',
+  styleUrl: './courses.css',
+})
+export class Courses {
+  courses = [
+    { name: 'Web Application Technologies', duration: '1 Semester' },
+    { name: 'Data Structures', duration: '1 Semester' },
+    { name: 'Database Management Systems', duration: '1 Semester' },
+    { name: 'Java Programming', duration: '1 Semester' },
+  ];
+}
+
+---------- File 8: src/app/courses/courses.html ----------
+
+File name  : courses.html
+Create in  : VS Code (already made by ng generate: open it, delete all, paste, Ctrl + S)
+Location   :prac11SPA\spa-demo\src\app\courses
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+<h2>Courses Page</h2>
+<ul>
+  @for (course of courses; track course.name) {
+    <li>{{ course.name }} - {{ course.duration }}</li>
+  }
+</ul>
+
+---------- File 9: src/app/contact/contact.html ----------
+
+File name  : contact.html
+Create in  : VS Code (already made by ng generate: open it, delete all, paste, Ctrl + S)
+Location   : prac11SPA\spa-demo\src\app\contact
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+<h2>Contact Page</h2>
+<p>Name: Student</p>
+<p>City: Mumbai</p>
+<p>Phone: 9999999999</p>

@@ -1,0 +1,194 @@
+======================================================================================
+Practical 10
+======================================================================================
+Demonstrate features of Angular forms with a program
+--------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------
+1. Application with a Template-driven form and a Reactive form
+--------------------------------------------------------------------------------------
+
+Where to type: VS Code terminal.
+Create the folder D:\Piyush\FYMCA\watlPracs\prac10angForm
+Open it in VS Code (File > Open Folder), then Terminal > New Terminal (Ctrl + `)
+
+Step 1: Create the project
+ng new angular-forms-demo
+(Stylesheet: CSS, Server-Side Rendering: No, AI tools: None)
+
+Step 2: Move into the project folder
+cd angular-forms-demo
+
+---------- File 1: src/app/app.ts ----------
+
+File name  : app.ts
+Create in  : VS Code (already made by ng new: open it, delete all, paste, Ctrl + S)
+Location   : D:\Piyush\FYMCA\watlPracs\prac10angForm\angular-forms-demo\src\app
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+import { Component } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { FormsModule, NgForm, ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angular/forms';
+@Component({
+  selector: 'app-root',
+  imports: [FormsModule, ReactiveFormsModule, JsonPipe],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {
+  // Template-driven form
+  student = { name: '', email: '' };
+  submittedStudent: any = null;
+  onTemplateSubmit(form: NgForm) {
+    this.submittedStudent = { ...this.student };
+    form.resetForm();
+  }
+
+  // Reactive form
+  registerForm = new FormGroup({
+    username: new FormControl('', [Validators.required, Validators.minLength(4)]),
+    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
+    gender: new FormControl('Male'),
+    course: new FormControl('', Validators.required),
+    agree: new FormControl(false, Validators.requiredTrue),
+  });
+  submittedData: any = null;
+  get username() {
+    return this.registerForm.get('username');
+  }
+  get password() {
+    return this.registerForm.get('password');
+  }
+  get course() {
+    return this.registerForm.get('course');
+  }
+  get agree() {
+    return this.registerForm.get('agree');
+  }
+  onReactiveSubmit() {
+    if (this.registerForm.valid) {
+      this.submittedData = { ...this.registerForm.value };
+      this.onReset();
+    }
+  }
+  onReset() {
+    this.registerForm.reset({ gender: 'Male', course: '', agree: false });
+  }
+}
+
+---------- File 2: src/app/app.html ----------
+
+File name  : app.html
+Create in  : VS Code (already made by ng new: open it, delete all, paste, Ctrl + S)
+Location   : D:\Piyush\FYMCA\watlPracs\prac10angForm\angular-forms-demo\src\app
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+<h1>Angular Forms Demo</h1>
+<h2>1. Template-Driven Form</h2>
+<form #studentForm="ngForm" (ngSubmit)="onTemplateSubmit(studentForm)">
+  <p>
+    <label>Name: </label>
+    <input type="text" name="name" [(ngModel)]="student.name" required minlength="3" #nameField="ngModel" />
+  </p>
+  @if (nameField.invalid && nameField.touched) {
+    <p class="error">Name is required (minimum 3 characters).</p>
+  }
+  <p>
+    <label>Email: </label>
+    <input type="email" name="email" [(ngModel)]="student.email" required email #emailField="ngModel" />
+  </p>
+  @if (emailField.invalid && emailField.touched) {
+    <p class="error">Enter a valid email address.</p>
+  }
+  <button type="submit" [disabled]="studentForm.invalid">Submit</button>
+</form>
+<p>Form Status: {{ studentForm.valid ? 'Valid' : 'Invalid' }}</p>
+@if (submittedStudent) {
+  <p class="success">Submitted: Name = {{ submittedStudent.name }}, Email = {{ submittedStudent.email }}</p>
+}
+<h2>2. Reactive Form</h2>
+<form [formGroup]="registerForm" (ngSubmit)="onReactiveSubmit()">
+  <p>
+    <label>Username: </label>
+    <input type="text" formControlName="username" />
+  </p>
+  @if (username?.invalid && username?.touched) {
+    <p class="error">Username is required (minimum 4 characters).</p>
+  }
+  <p>
+    <label>Password: </label>
+    <input type="password" formControlName="password" />
+  </p>
+  @if (password?.invalid && password?.touched) {
+    <p class="error">Password is required (minimum 6 characters).</p>
+  }
+  <p>
+    Gender:
+    <input type="radio" formControlName="gender" value="Male" /> Male
+    <input type="radio" formControlName="gender" value="Female" /> Female
+  </p>
+  <p>
+    <label>Course: </label>
+    <select formControlName="course">
+      <option value="">-- Select Course --</option>
+      <option value="MCA">MCA</option>
+      <option value="MBA">MBA</option>
+      <option value="BCA">BCA</option>
+    </select>
+  </p>
+  @if (course?.invalid && course?.touched) {
+    <p class="error">Please select a course.</p>
+  }
+  <p>
+    <input type="checkbox" formControlName="agree" /> I agree to the terms and conditions
+  </p>
+  @if (agree?.invalid && agree?.touched) {
+    <p class="error">You must accept the terms and conditions.</p>
+  }
+  <button type="submit" [disabled]="registerForm.invalid">Register</button>
+  <button type="button" (click)="onReset()">Reset</button>
+</form>
+<p>Form Status: {{ registerForm.status }}</p>
+<p>Form Value: {{ registerForm.value | json }}</p>
+@if (submittedData) {
+  <p class="success">Registered successfully!</p>
+  <pre>{{ submittedData | json }}</pre>
+}
+
+---------- File 3: src/app/app.css ----------
+
+File name  : app.css
+Create in  : VS Code (already made by ng new: open it, delete all, paste, Ctrl + S)
+Location   : D:\Piyush\FYMCA\watlPracs\prac10angForm\angular-forms-demo\src\app
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+h1 {
+  color: darkblue;
+}
+h2 {
+  color: darkgreen;
+}
+input,
+select {
+  margin: 4px;
+  padding: 4px;
+}
+button {
+  margin-right: 8px;
+}
+.error {
+  color: red;
+  font-size: 13px;
+}
+.success {
+  color: green;
+  font-weight: bold;
+}
+input.ng-invalid.ng-touched {
+  border: 2px solid red;
+}
+input.ng-valid.ng-touched {
+  border: 2px solid green;
+}

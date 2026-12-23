@@ -1,0 +1,107 @@
+======================================================================================
+Practical 9
+======================================================================================
+Introduction to Angular, Setup, Architecture, Directives and Pipes
+--------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------
+Installation and Setup (needed once, also used in Practical 10 and 11)
+--------------------------------------------------------------------------------------
+
+Where to type: Command Prompt (CMD)
+
+node -v
+npm -v
+npm install -g @angular/cli
+ng version
+
+--------------------------------------------------------------------------------------
+1. Create an application to demonstrate Directives and Pipes
+--------------------------------------------------------------------------------------
+
+Where to type: VS Code terminal.
+Create the folder D:\Piyush\FYMCA\watlPracs\prac9ang
+Open it in VS Code (File > Open Folder), then Terminal > New Terminal (Ctrl + `)
+
+Step 1: Create the project
+ng new directives-pipes-demo
+(Stylesheet: CSS, Server-Side Rendering: No, AI tools: None)
+
+Step 2: Move into the project folder
+cd directives-pipes-demo
+
+---------- File 1: src/app/app.ts ----------
+
+File name  : app.ts
+Create in  : VS Code (already made by ng new: open it, delete all, paste, Ctrl + S)
+Location   : D:\Piyush\FYMCA\watlPracs\prac9ang\directives-pipes-demo\src\app
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+import { Component } from '@angular/core';
+import { NgClass, NgStyle, UpperCasePipe, LowerCasePipe, DatePipe, CurrencyPipe, DecimalPipe } from '@angular/common';
+@Component({
+  selector: 'app-root',
+  imports: [NgClass, NgStyle, UpperCasePipe, LowerCasePipe, DatePipe, CurrencyPipe, DecimalPipe],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App {
+  showMessage = true;
+  students = ['Raj', 'Amit', 'Rahul', 'Priya'];
+  message = 'Welcome to Angular';
+  today = new Date();
+  price = 2500;
+  decimalValue = 1234.567;
+  toggleMessage() {
+    this.showMessage = !this.showMessage;
+  }
+}
+
+---------- File 2: src/app/app.html ----------
+
+File name  : app.html
+Create in  : VS Code (already made by ng new: open it, delete all, paste, Ctrl + S)
+Location   : D:\Piyush\FYMCA\watlPracs\prac9ang\directives-pipes-demo\src\app
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+<h1>Angular Directives and Pipes</h1>
+<h2>1. Structural Directives</h2>
+@if (showMessage) {
+  <p>Welcome to Angular!</p>
+}
+<button (click)="toggleMessage()">Toggle Message</button>
+<h3>Student List</h3>
+<ul>
+  @for (student of students; track student) {
+    <li>{{ student }}</li>
+  }
+</ul>
+<h2>2. Attribute Directives</h2>
+<p [ngClass]="'highlight'">This text uses ngClass.</p>
+<p [ngStyle]="{ color: 'blue', 'font-size': '18px' }">This text uses ngStyle.</p>
+<h2>3. Pipes</h2>
+<p>Uppercase: {{ message | uppercase }}</p>
+<p>Lowercase: {{ message | lowercase }}</p>
+<p>Date: {{ today | date: 'dd/MM/yyyy' }}</p>
+<p>Currency: {{ price | currency: 'INR' }}</p>
+<p>Number: {{ decimalValue | number: '1.0-2' }}</p>
+
+---------- File 3: src/app/app.css ----------
+
+File name  : app.css
+Create in  : VS Code (already made by ng new: open it, delete all, paste, Ctrl + S)
+Location   : D:\Piyush\FYMCA\watlPracs\prac9ang\directives-pipes-demo\src\app
+How to run : VS Code terminal, inside the project folder:  ng serve --open
+             (opens http://localhost:4200, stop it with Ctrl + C)
+
+h1 {
+  color: darkblue;
+}
+h2 {
+  color: darkgreen;
+}
+.highlight {
+  background-color: yellow;
+  padding: 8px;
+}

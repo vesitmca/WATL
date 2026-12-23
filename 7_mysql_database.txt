@@ -1,0 +1,144 @@
+======================================================================================
+Practical 7
+======================================================================================
+Implement Database connectivity using MySQL
+--------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------
+1. Create an application to establish a connection with the MySQL database and perform
+   basic database operations on it (student_db with rollno, name, address): insert 10
+   records, update a particular student's record, delete a record
+--------------------------------------------------------------------------------------
+
+Requirements: Node.js, MySQL Server and VS Code installed.
+
+---------- Step 1: Create the database and table ----------
+
+Where to type: Command Prompt (CMD). No file is needed.
+Press Windows + R, type cmd, press Enter. Then connect to MySQL and enter your password:
+
+mysql -u root -p
+
+At the mysql> prompt, type:
+
+CREATE DATABASE student_db;
+USE student_db;
+CREATE TABLE students (
+    rollno INT PRIMARY KEY,
+    name VARCHAR(50),
+    address VARCHAR(100)
+);
+DESC students;
+SELECT * FROM students;
+SHOW DATABASES;
+
+Keep this window open to check the records later.
+
+---------- Step 2: Create the Node.js project ----------
+
+Where to type: VS Code terminal.
+Create the folder watlPracs\prac7
+In VS Code: File > Open Folder > select prac7, 
+then on Terminal > New Terminal
+
+npm init -y          (creates package.json)
+npm install mysql2   (installs the MySQL package)
+
+---------- Step 3: Create the program ----------
+
+File name  : app.js
+Create in  : VS Code (Explorer > New File > app.js > paste > Ctrl + S)
+Location   : D:\Piyush\FYMCA\watlPracs\prac7
+How to run : VS Code terminal, inside prac7:  node app.js
+
+Note: change password: 'admin' to your own MySQL root password.
+
+const mysql = require('mysql2');
+// 1. Establish database connection
+const connection = mysql.createConnection({
+    host: 'localhost',
+    port: 3306,
+    user: 'root',
+    password: 'admin',
+    database: 'student_db'
+});
+
+// 2. Connect to MySQL database
+connection.connect((err) => {
+    if (err) {
+        console.log('Database connection failed:', err.message);
+        return;
+    }
+    console.log('Connected to MySQL Database Successfully!');
+
+    // 3. Insert 10 student records
+    const students = [
+        [1, 'Student1', 'Mumbai'],
+        [2, 'Student2', 'Pune'],
+        [3, 'Student3', 'Thane'],
+        [4, 'Student4', 'Nashik'],
+        [5, 'Student5', 'Nagpur'],
+        [6, 'Student6', 'Mumbai'],
+        [7, 'Student7', 'Delhi'],
+        [8, 'Student8', 'Pune'],
+        [9, 'Student9', 'Thane'],
+        [10, 'Student10', 'Nashik']
+    ];
+    const insertQuery =
+        'INSERT IGNORE INTO students (rollno, name, address) VALUES ?';
+    connection.query(insertQuery, [students], (err, result) => {
+         if (err) {
+            console.log('Insert Error:', err.message);
+            return;
+        }
+        console.log('\n10 Student Records Inserted Successfully!');
+
+        // 4. Update a particular student's record
+        const updateQuery =
+            'UPDATE students SET name = ?, address = ? WHERE rollno = ?';
+        connection.query(
+            updateQuery,
+            ['Piyush Rajput', 'Mumbai', 1],
+            (err, result) => {
+                if (err) {
+                    console.log('Update Error:', err.message);
+                    return;
+                }
+                console.log('\nStudent Record Updated Successfully!');
+
+                // 5. Delete a particular student's record
+                const deleteQuery =
+                    'DELETE FROM students WHERE rollno = ?';
+                connection.query(deleteQuery, [10], (err, result) => {
+                    if (err) {
+                        console.log('Delete Error:', err.message);
+                        return;
+                    }
+                    console.log('\nStudent Record Deleted Successfully!');
+
+                    // 6. Display all student records
+                    const selectQuery = 'SELECT * FROM students';
+                    connection.query(selectQuery, (err, records) => {
+                        if (err) {
+                            console.log('Select Error:', err.message);
+                            return;
+                        }
+                        console.log('\nFinal Student Records:');
+                        console.table(records);
+
+                        // 7. Close database connection
+                        connection.end();
+                    });
+                });
+            }
+        );
+    });
+});
+
+---------- Step 4: Check the result in the database ----------
+
+Where to type: the mysql> prompt in CMD. Run it before and after node app.js.
+
+SELECT * FROM students;
+
+Before: Empty set (on a new table)
+After : 9 rows (10 inserted, roll no 10 deleted, roll no 1 name updated)
