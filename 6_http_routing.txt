@@ -176,10 +176,10 @@ server.listen(PORT, () => {
 
 data.csv---------------
 ------------------
-Create data.csv in Microsoft excel with 3 to 4 rows and cols of data
-ID	Name		Branch
-1	Piyush		MCA
-2	Rahul		CSE
+Create data.csv in Microsoft excel with 3 to 4 rows and cols of data and export it as csv
+ID	   Name		      Branch
+1	   Student 1		MCA
+2	   Student 2		CSE
 
 data.json--------------
 ------------------
